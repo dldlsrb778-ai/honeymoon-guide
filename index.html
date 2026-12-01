@@ -1,0 +1,263 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>싱가포르 신혼여행 가이드</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, travel for family
+   IDEA a boarding-pass style trip guide: route of stops across Singapore and sea
+   PICTURE night skyline band with the route as a line of stops (hotel, cruise, hotel, flight)
+   COLOUR white ground, Singapore red lead, garden green support, marina night navy band
+   TYPE Noto Sans KR 900 display + Noto Sans KR text
+   LAYOUT title over the skyline band; route stops below; sections as full-width bands */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--ink:light-dark(#141824,#eef0f6);--mute:light-dark(#5a6070,#a6acbd);--red:light-dark(#d62a36,#ff5a63);--green:light-dark(#127a52,#3fcf8e);--night:#101a3a;--line:light-dark(#e3e5ea,#2a3045);--soft:light-dark(#fbf1f1,#1c1a28);--gsoft:light-dark(#eaf6f0,#13241e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--night);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem);padding-bottom:0}
+.hero h1{font-weight:900;font-size:clamp(32px,5.4vw,52px);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px}
+.hero p{margin:0;color:#c9d0e6;max-width:46em}
+.sky{height:clamp(150px,22vw,230px);margin-top:20px;position:relative}
+.sky svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--bg);border-bottom:1px solid var(--line)}
+.stop{padding:18px 16px;border-right:1px solid var(--line)}
+.stop:last-child{border-right:0}
+.stop b{display:block;font-size:13px;color:var(--red);font-weight:700}
+.stop strong{display:block;font-size:19px;font-weight:900;letter-spacing:-.01em;margin:2px 0}
+.stop span{font-size:14px;color:var(--mute)}
+.stop.sea b{color:var(--green)}
+.warn{background:var(--red);color:#fff;font-weight:700;text-align:center;padding:10px 16px;font-size:15px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;padding-inline:max(5vw,16px)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+nav a{display:inline-block;padding:12px 10px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:500}
+nav a:hover{color:var(--red)}
+h2{font-size:clamp(26px,3.4vw,34px);font-weight:900;letter-spacing:-.02em;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px}
+h3{font-size:19px;margin:0 0 10px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:10px;padding:18px 20px;background:var(--bg)}
+.card.tint{background:var(--soft);border-color:transparent}
+.card.g{background:var(--gsoft);border-color:transparent}
+ul{margin:0;padding-left:1.1em}li{margin:3px 0}
+.check{list-style:none;padding:0}
+.check li{margin:0}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;border-bottom:1px dashed var(--line)}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--red);flex:none}
+.check input:checked+span{color:var(--mute);text-decoration:line-through}
+.day{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;padding:20px 0;border-top:1px solid var(--line)}
+.day .d{font-weight:900;font-size:24px;letter-spacing:-.02em;color:var(--red);line-height:1.1}
+.day .d small{display:block;font-size:14px;color:var(--mute);font-weight:500;margin-top:4px}
+.sea .day .d{color:var(--green)}
+.t{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px}
+.t dt{font-weight:700;white-space:nowrap;color:var(--ink)}
+.t dd{margin:0}
+.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:6px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--red);color:#fff;margin-left:6px;vertical-align:2px}
+.tag.g{background:var(--green)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td:first-child{font-weight:700;white-space:nowrap}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+.big{background:var(--soft)}
+.no li::marker{content:"✕  ";color:var(--red);font-weight:700}
+footer{font-size:14px;color:var(--mute);text-align:center}
+@media(max-width:760px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}.stop:nth-child(2){border-right:0}.stop:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:600px){.day{grid-template-columns:1fr;gap:8px}table{font-size:14px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;white-space:normal}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:500}}
+</style>
+
+<header class="band hero">
+  <div class="wrap">
+    <h1>싱가포르 &amp; 디즈니 크루즈<br>신혼여행 가이드</h1>
+    <p>마리나베이 호텔 3박 → 디즈니 크루즈 4박 → 마리나베이 호텔 1박 → 화요일 밤 귀국</p>
+  </div>
+  <div class="sky" id="sky" aria-hidden="true"></div>
+</header>
+
+<div class="route">
+  <div class="stop"><b>월 ~ 목</b><strong>싱가포르 시내</strong><span>파크로열 컬렉션 마리나베이</span></div>
+  <div class="stop sea"><b>목 ~ 월 · 4박 5일</b><strong>디즈니 크루즈</strong><span>디즈니 어드벤처호</span></div>
+  <div class="stop"><b>월 ~ 화</b><strong>싱가포르 시내</strong><span>파크로열 컬렉션 마리나베이</span></div>
+  <div class="stop"><b>수요일 00:13</b><strong>귀국 출발</strong><span>창이공항</span></div>
+</div>
+<div class="warn">수요일 00:13 비행기 = 화요일 밤에 공항에 가야 해요!</div>
+
+<nav>
+  <a href="#prep">출발 전 준비</a><a href="#city">시내 (월~목)</a><a href="#cruise">디즈니 크루즈</a><a href="#back">마지막 날 &amp; 귀국</a><a href="#food">꼭 먹을 음식</a><a href="#shop">시장 · 쇼핑</a>
+</nav>
+
+<section class="band" id="prep"><div class="wrap">
+  <h2>출발 전 준비</h2>
+  <p class="lead">체크하면 이 기기에 저장돼요.</p>
+  <div class="grid">
+    <div class="card"><h3>서류 · 예약</h3><ul class="check" data-k="docs">
+      <li>여권 (유효기간 6개월 이상, 한국인 무비자 90일)</li>
+      <li>SG Arrival Card: 입국 3일 전부터 ICA 공식 사이트·앱에서 무료로 작성 (돈 받는 사이트는 사칭)</li>
+      <li>항공권, 호텔 예약 확인서</li>
+      <li>여행자 보험</li>
+      <li>디즈니 크루즈 앱 설치, 온라인 체크인, 승선 시간 예약 (이른 시간 추천)</li>
+      <li>크루즈 스파 · 성인 전용 레스토랑 예약</li>
+      <li>호텔 · 크루즈에 허니문 요청 남기기</li>
+      <li>항공사가 주얼 창이 얼리 체크인을 지원하는지 확인</li>
+    </ul></div>
+    <div class="card"><h3>전자기기 · 돈 · 교통</h3><ul class="check" data-k="money">
+      <li>멀티 어댑터 (영국식 3핀 G타입, 230V)</li>
+      <li>보조배터리 (기내 반입만 가능)</li>
+      <li>eSIM · 유심 · 로밍</li>
+      <li>트래블 카드</li>
+      <li>컨택리스 Visa/Mastercard (MRT·버스 그대로 탑승)</li>
+      <li>싱가포르 달러 현금 조금 (호커센터용)</li>
+      <li>Grab 앱 설치 + 결제수단 등록</li>
+    </ul></div>
+    <div class="card"><h3>옷 · 생활용품</h3><ul class="check" data-k="clothes">
+      <li>얇고 통풍 잘 되는 옷, 샌들</li>
+      <li>얇은 가디건 (실내 에어컨이 강해요)</li>
+      <li>접이식 우산, 선크림, 선글라스, 모자</li>
+      <li>수영복</li>
+      <li>레스토랑 · 크루즈 드레스업 나이트용 옷</li>
+      <li>소화제, 진통제, 지사제, 밴드, 모기 기피제</li>
+      <li>손선풍기, 물티슈, 휴대용 휴지</li>
+      <li>처방약은 영문 처방전</li>
+    </ul></div>
+  </div>
+  <div class="card tint" style="margin-top:18px"><h3>가져가면 안 되는 것</h3>
+    <ul class="no"><li><b>전자담배</b>: 반입 · 소지 자체가 불법, 큰 벌금</li><li><b>껌</b>: 판매 · 반입 금지</li><li><b>담배</b>: 면세 한도가 없어 한 갑부터 신고 · 과세</li><li><b>일부 약 성분</b>(코데인 등)은 허가가 필요할 수 있어요</li></ul>
+  </div>
+</div></section>
+
+<section class="band" id="city" style="background:var(--soft)"><div class="wrap">
+  <h2>싱가포르 시내 · 월~목</h2>
+  <p class="lead">호텔이 마리나베이 한가운데라 주요 관광지와 크루즈 터미널(택시 15분)이 모두 가까워요.</p>
+  <div class="day"><div class="d">월<small>도착 · 야경</small></div><dl class="t">
+    <dt>오후</dt><dd>창이공항 도착 → 주얼 창이 실내 폭포 → 호텔 체크인, 휴식</dd>
+    <dt>저녁</dt><dd>라우파삿 사테 거리 또는 글루턴스 베이 (호텔에서 걸어서)</dd>
+    <dt>밤</dt><dd>마리나베이 산책 → 스펙트라 쇼 (무료 분수쇼)</dd></dl></div>
+  <div class="day"><div class="d">화<small>가든스바이더베이</small></div><dl class="t">
+    <dt>아침</dt><dd>카야토스트</dd>
+    <dt>오전</dt><dd>가든스바이더베이 플라워돔 · 클라우드 포레스트</dd>
+    <dt>오후</dt><dd>호텔에서 휴식 (한낮 더위 피하기)</dd>
+    <dt>저녁</dt><dd>칠리크랩</dd>
+    <dt>밤</dt><dd>크리스마스 원더랜드 + 슈퍼트리 레이저쇼 → 스카이파크 전망대 또는 루프탑 바</dd></dl></div>
+  <div class="day"><div class="d">수<small>둘 중 하나</small></div><div class="opt">
+    <div class="card"><h3>A안 · 센토사</h3><p style="margin:0">유니버설 스튜디오 또는 아쿠아리움 → 비치클럽 → 일몰</p></div>
+    <div class="card"><h3>B안 · 로컬 투어 <span class="tag">추천</span></h3><p style="margin:0">차이나타운 치킨라이스 → 차이나타운 스트리트 마켓 → 부기스 · 하지레인 → 클락키 바쿠테 → 리버 크루즈 야경. 크루즈와 겹치지 않아요.</p></div></div></div>
+  <div class="day"><div class="d">목<small>크루즈 승선</small></div><dl class="t">
+    <dt>아침</dt><dd>락사</dd>
+    <dt>오전</dt><dd>체크아웃 → Grab으로 마리나베이 크루즈센터 (약 15분) → 승선</dd></dl></div>
+</div></section>
+
+<section class="band sea" id="cruise"><div class="wrap">
+  <h2>디즈니 크루즈 · 4박 5일</h2>
+  <p class="lead">기항지 없이 바다 위에서만 머무는 일정이라 배 안 시설을 즐기는 게 핵심이에요.</p>
+  <div class="day"><div class="d">1일차<small>목 · 승선</small></div><div>점심 뷔페 → <b>구명 훈련(필수)</b> → 출항 파티 → 디너 → 극장 공연</div></div>
+  <div class="day"><div class="d">2일차<small>금 · 어드벤처</small></div><div>아침 일찍 마블 랜딩 롤러코스터 → 수영장 · 워터파크 → 디너 → 성인 전용 라운지</div></div>
+  <div class="day"><div class="d">3일차<small>토 · 커플 데이</small></div><div>늦잠 + 룸서비스 → <b>커플 스파</b> → 성인 전용 구역 → <b>성인 전용 레스토랑 디너</b> → 갑판 야경</div></div>
+  <div class="day"><div class="d">4일차<small>일 · 디즈니</small></div><div>캐릭터 사진 촬영 → 테마 구역 탐방 → 기념품 쇼핑 → 드레스업 나이트 → 불꽃놀이 · 갑판 파티</div></div>
+  <div class="day"><div class="d">5일차<small>월 · 하선</small></div><div>조식 → 하선 → 호텔로</div></div>
+  <div class="card g" style="margin-top:10px"><h3>크루즈 팁</h3><ul>
+    <li>첫날 쓸 짐(수영복, 약, 충전기)은 들고 타는 가방에. 캐리어는 오후 늦게 객실로 와요</li>
+    <li>공연 · 이벤트 시간은 앱에서 매일 확인</li>
+    <li>와이파이는 유료일 수 있어요</li>
+    <li>최근 취항한 배라 시설 · 운영 정보가 바뀔 수 있어요</li></ul></div>
+</div></section>
+
+<section class="band" id="back" style="background:var(--soft)"><div class="wrap">
+  <h2>마지막 날 &amp; 귀국</h2>
+  <p class="lead">하선한 월요일은 오차드로드 크리스마스 조명 산책과 키노쿠니야 · 돈돈돈키 굿즈 쇼핑을 추천해요.</p>
+  <div class="day"><div class="d">화<small>귀국일</small></div><dl class="t">
+    <dt>오전</dt><dd>조식 + 마지막 수영</dd>
+    <dt>12:00</dt><dd>체크아웃 (레이트 체크아웃 문의해 보기)</dd>
+    <dt>점심</dt><dd>못 먹은 메뉴 마무리, 래플스 호텔 싱가포르 슬링</dd>
+    <dt>오후</dt><dd>Grab으로 창이공항 (20~25분) → 짐 맡기기 (얼리 체크인 또는 수하물 보관)</dd>
+    <dt>저녁</dt><dd>주얼 창이: 레인 보텍스 밤 조명 쇼, 캐노피 파크, 쇼핑 · 저녁 (매장은 보통 밤 10시쯤 마감)</dd>
+    <dt>21:00</dt><dd>체크인 → 출국 심사 → 라운지 · 유료 샤워 · 면세점</dd>
+    <dt>00:13</dt><dd><b>출발</b></dd></dl></div>
+  <p class="note">갈아입을 옷과 세면도구는 기내용 가방에 따로 넣어두세요.</p>
+</div></section>
+
+<section class="band" id="food"><div class="wrap">
+  <h2>꼭 먹어야 할 음식</h2>
+  <p class="lead">칠리크랩은 시가라 주문 전에 무게와 가격을 꼭 확인하세요.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>음식</th><th>어떤 맛</th><th>추천 장소</th></tr></thead><tbody id="foods"></tbody></table></div>
+  <div class="card tint" style="margin-top:18px"><h3>호커센터 이용법</h3><ul>
+    <li>자리에 휴지를 올려두면 "자리 맡았어요"라는 뜻</li><li>음료는 따로 파는 가게에서 주문</li><li>다 먹은 식판은 반납대에 직접</li><li>카드 안 되는 가게가 있으니 현금 조금</li></ul></div>
+</div></section>
+
+<section class="band" id="shop" style="background:var(--gsoft)"><div class="wrap">
+  <h2>시장 · 쇼핑</h2>
+  <p class="lead">12월이라 크리스마스 마켓이 열려요. 기간은 매년 바뀌니 출발 전에 확인하세요.</p>
+  <div class="grid">
+    <div class="card"><h3>마켓</h3><ul>
+      <li><b>크리스마스 원더랜드</b>: 가든스바이더베이, 12월 한정, 입장료 확인</li>
+      <li><b>오차드로드 크리스마스 조명</b>: 저녁 산책</li>
+      <li><b>차이나타운 스트리트 마켓</b>: 기념품, 저녁 등불</li>
+      <li><b>부기스 스트리트</b>: 저렴한 쇼핑 · 기념품</li>
+      <li><b>라우파삿 사테 거리</b>: 밤에 열리는 먹거리 거리</li>
+      <li><b>파사 말람</b>: 동네 야시장, 위치가 매번 바뀜 (SNS 검색)</li></ul></div>
+    <div class="card"><h3>치이카와 · 케로로 · 피규어</h3><ul>
+      <li><b>돈돈돈키</b>: 일본 캐릭터 굿즈 · 가챠</li>
+      <li><b>키노쿠니야</b> (오차드 다카시마야): 만화, 캐릭터 문구</li>
+      <li>쇼핑몰 가챠 코너 · 피규어 숍</li>
+      <li>치이카와 팝업 스토어: "Chiikawa Singapore" 검색</li>
+      <li>케로로는 신상이 적어 중고 앱 캐러셀이나 한국 · 일본이 더 쉬울 수 있어요</li>
+      <li>가품 주의, 피규어 박스 크기만큼 짐 공간 남기기</li></ul></div>
+    <div class="card"><h3>기념품</h3><ul>
+      <li>카야잼</li><li>TWG 홍차, 바샤 커피</li><li>벵가완솔로 과자</li>
+      <li style="color:var(--red)"><b>육포(비첸향 등)는 한국 반입 금지</b></li></ul></div>
+  </div>
+</div></section>
+
+<footer class="band">입국 규정, 행사 일정, 가게 영업시간은 바뀔 수 있으니 출발 전에 한 번 더 확인하세요.</footer>
+
+<script>
+{
+const foods=[
+["칠리크랩","달콤 매콤한 소스. 번을 꼭 추가해서 찍어 드세요","점보 씨푸드(클락키), 롱비치, 노사인보드"],
+["치킨라이스","부드러운 닭고기와 닭 육수로 지은 밥","티엔티엔(맥스웰 호커센터), 분통키"],
+["락사","코코넛 밀크가 들어간 진한 매콤 국수","328 카통 락사"],
+["바쿠테","후추 맛 진한 돼지갈비탕, 국물 리필","송파 바쿠테 (클락키 근처)"],
+["카야토스트","코코넛 잼 토스트 + 반숙 달걀 + 진한 커피","야쿤, 킬리니 코피티암"],
+["사테","땅콩 소스에 찍어 먹는 꼬치구이","라우파삿 사테 거리 (밤)"],
+["바찬 미 뽁","다진 고기 비빔국수","힐스트리트 타이화 (미쉐린, 줄 김)"],
+["차퀘이띠아우","불맛 나는 볶음 쌀국수","호커센터 어디서나"],
+["커리퍼프","감자 커리가 든 튀김 만두","올드창키"],
+["첸돌 · 아이스카창","싱가포르식 빙수","호커센터 디저트 가게"],
+["싱가포르 슬링","싱가포르 대표 칵테일","래플스 호텔 롱바"]];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById('foods').innerHTML=foods.map(f=>`<tr><td data-l="음식">${esc(f[0])}</td><td data-l="어떤 맛">${esc(f[1])}</td><td data-l="추천 장소">${esc(f[2])}</td></tr>`).join('');
+
+let saved={};try{saved=JSON.parse(localStorage.getItem('sg-check')||'{}')}catch(e){}
+document.querySelectorAll('.check').forEach(ul=>{
+  const k=ul.dataset.k;
+  [...ul.children].forEach((li,i)=>{
+    const id=k+'-'+i,txt=li.innerHTML;
+    li.innerHTML=`<label for="${id}"><input type="checkbox" id="${id}"${saved[id]?' checked':''}><span>${txt}</span></label>`;
+  });
+});
+document.addEventListener('change',e=>{
+  if(e.target.type!=='checkbox')return;
+  saved[e.target.id]=e.target.checked;
+  try{localStorage.setItem('sg-check',JSON.stringify(saved))}catch(err){}
+});
+
+const s=document.getElementById('sky');
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight,g=H-26;
+  let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
+  let stars='';for(let i=0;i<40;i++)stars+=`<circle cx="${(r()*W).toFixed(1)}" cy="${(r()*g*.6).toFixed(1)}" r="${(r()*1.2+.4).toFixed(1)}" fill="#fff" opacity="${(r()*.6+.2).toFixed(2)}"/>`;
+  let blds='';let x=0;while(x<W){const w=24+r()*40,h=g*(.18+r()*.32);blds+=`<rect x="${x.toFixed(1)}" y="${(g-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#1b2a5a"/>`;x+=w+4}
+  const m=W*.3,tw=Math.min(34,W*.035),th=g*.62;
+  let mbs='';for(let i=0;i<3;i++){const tx=m+i*tw*1.7;mbs+=`<path d="M${tx} ${g} L${tx+tw*.15} ${g-th} L${tx+tw} ${g-th} L${tx+tw} ${g} Z" fill="#2c3f7a"/>`}
+  mbs+=`<path d="M${m-tw*.4} ${g-th-6} Q${m+tw*2.2} ${g-th-16} ${m+tw*4.8} ${g-th-6} L${m+tw*4.8} ${g-th} L${m-tw*.4} ${g-th} Z" fill="#3a52a0"/>`;
+  let trees='';const t0=W*.58;for(let i=0;i<4;i++){const tx=t0+i*W*.035,h=g*(.35+(i%2)*.12);trees+=`<rect x="${tx-2}" y="${g-h}" width="4" height="${h}" fill="#1e7a5a"/><path d="M${tx-14} ${g-h} Q${tx} ${g-h-10} ${tx+14} ${g-h} Z" fill="#3fcf8e"/>`}
+  const sx=W*.78,sw=Math.min(170,W*.18),sh=Math.min(30,H*.14);
+  const ship=`<path d="M${sx} ${g-sh*.4} L${sx+sw} ${g-sh*.4} L${sx+sw*.92} ${g+6} L${sx+sw*.06} ${g+6} Z" fill="#f4f4f8"/><rect x="${sx+sw*.18}" y="${g-sh}" width="${sw*.62}" height="${sh*.6}" rx="3" fill="#e6e8f2"/><rect x="${sx+sw*.6}" y="${g-sh*1.5}" width="${sw*.1}" height="${sh*.55}" fill="#d62a36"/><rect x="${sx}" y="${g-sh*.05}" width="${sw}" height="3" fill="#d62a36"/>`;
+  s.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2a5c"/><stop offset="1" stop-color="#0b1330"/></linearGradient></defs>${stars}<circle cx="${W*.12}" cy="${g*.28}" r="${Math.min(22,H*.1)}" fill="#ffe7a8" opacity=".9"/>${blds}${mbs}${trees}<rect x="0" y="${g}" width="${W}" height="${H-g}" fill="url(#w)"/>${ship}</svg>`;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</html>
