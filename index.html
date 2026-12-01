@@ -67,6 +67,15 @@ td:first-child{font-weight:700;white-space:nowrap}
 footer{font-size:14px;color:var(--mute);text-align:center}
 @media(max-width:760px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}.stop:nth-child(2){border-right:0}.stop:nth-child(-n+2){border-bottom:1px solid var(--line)}}
 @media(max-width:600px){.day{grid-template-columns:1fr;gap:8px}table{font-size:14px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;white-space:normal}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:500}}
+.foods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.food{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.food img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--soft)}
+.food div{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.food h3{margin:0;font-size:18px}
+.food p{margin:0;font-size:15px}
+.food .where{color:var(--red);font-weight:500;font-size:14px}
+.food small{margin-top:auto;padding-top:6px;font-size:12px;color:var(--mute)}
+.food small a{color:inherit}
 </style>
 
 <header class="band hero">
@@ -181,7 +190,8 @@ footer{font-size:14px;color:var(--mute);text-align:center}
 <section class="band" id="food"><div class="wrap">
   <h2>꼭 먹어야 할 음식</h2>
   <p class="lead">칠리크랩은 시가라 주문 전에 무게와 가격을 꼭 확인하세요.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>음식</th><th>어떤 맛</th><th>추천 장소</th></tr></thead><tbody id="foods"></tbody></table></div>
+  <div class="foods" id="foods"></div>
+  <p class="note">사진은 위키미디어 공용(Wikimedia Commons)의 자유 이용 사진으로, 실제 가게 메뉴와 모양이 다를 수 있어요.</p>
   <div class="card tint" style="margin-top:18px"><h3>호커센터 이용법</h3><ul>
     <li>자리에 휴지를 올려두면 "자리 맡았어요"라는 뜻</li><li>음료는 따로 파는 가게에서 주문</li><li>다 먹은 식판은 반납대에 직접</li><li>카드 안 되는 가게가 있으니 현금 조금</li></ul></div>
 </div></section>
@@ -215,19 +225,19 @@ footer{font-size:14px;color:var(--mute);text-align:center}
 <script>
 {
 const foods=[
-["칠리크랩","달콤 매콤한 소스. 번을 꼭 추가해서 찍어 드세요","점보 씨푸드(클락키), 롱비치, 노사인보드"],
-["치킨라이스","부드러운 닭고기와 닭 육수로 지은 밥","티엔티엔(맥스웰 호커센터), 분통키"],
-["락사","코코넛 밀크가 들어간 진한 매콤 국수","328 카통 락사"],
-["바쿠테","후추 맛 진한 돼지갈비탕, 국물 리필","송파 바쿠테 (클락키 근처)"],
-["카야토스트","코코넛 잼 토스트 + 반숙 달걀 + 진한 커피","야쿤, 킬리니 코피티암"],
-["사테","땅콩 소스에 찍어 먹는 꼬치구이","라우파삿 사테 거리 (밤)"],
-["바찬 미 뽁","다진 고기 비빔국수","힐스트리트 타이화 (미쉐린, 줄 김)"],
-["차퀘이띠아우","불맛 나는 볶음 쌀국수","호커센터 어디서나"],
-["커리퍼프","감자 커리가 든 튀김 만두","올드창키"],
-["첸돌 · 아이스카창","싱가포르식 빙수","호커센터 디저트 가게"],
-["싱가포르 슬링","싱가포르 대표 칵테일","래플스 호텔 롱바"]];
+["칠리크랩","달콤 매콤한 소스. 번을 꼭 추가해서 찍어 드세요","점보 씨푸드(클락키), 롱비치, 노사인보드","img/chilli-crab.jpg","Dekcuf","CC BY-SA 2.0","https://commons.wikimedia.org/wiki/File:Chilli_crab-01.jpg"],
+["치킨라이스","부드러운 닭고기와 닭 육수로 지은 밥","티엔티엔(맥스웰 호커센터), 분통키","img/chicken-rice.jpg","Pauloleong2002","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore.jpg"],
+["락사","코코넛 밀크가 들어간 진한 매콤 국수","328 카통 락사","img/laksa.jpg","ProjectManhattan.","CC0","https://commons.wikimedia.org/wiki/File:Katong_laksa.jpg"],
+["바쿠테","후추 맛 진한 돼지갈비탕, 국물 리필","송파 바쿠테 (클락키 근처)","img/bak-kut-teh.jpg","Chensiyuan","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Bak_kut_teh_zz.jpg"],
+["카야토스트","코코넛 잼 토스트 + 반숙 달걀 + 진한 커피","야쿤, 킬리니 코피티암","img/kaya-toast.jpg","Pinklily08","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Kaya_toast_dip_into_soft_boiled_egg.jpg"],
+["사테","땅콩 소스에 찍어 먹는 꼬치구이","라우파삿 사테 거리 (밤)","img/satay.jpg","LN9267","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Lau_Pa_Sat_satay_and_drinks_11-11-2023.jpg"],
+["바찬 미 뽁","다진 고기 비빔국수","힐스트리트 타이화 (미쉐린, 줄 김)","img/bak-chor-mee.jpg","Mokkie","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Bak_chor_mee.jpg"],
+["차퀘이띠아우","불맛 나는 볶음 쌀국수","호커센터 어디서나","img/char-kway-teow.jpg","Chen Siyuan","Public domain","https://commons.wikimedia.org/wiki/File:Charkwayteow.JPG"],
+["커리퍼프","감자 커리가 든 튀김 만두","올드창키","img/curry-puff.png","Alpha","CC BY-SA 2.5","https://commons.wikimedia.org/wiki/File:Curry_Puff_inside.png"],
+["첸돌 · 아이스카창","싱가포르식 빙수","호커센터 디저트 가게","img/chendol.jpg","Supardisahabu","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Es_Cendol_Susu.jpg"],
+["싱가포르 슬링","싱가포르 대표 칵테일","래플스 호텔 롱바","img/singapore-sling.jpg","Paul2520","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Singapore_Sling_and_peanuts_at_the_Raffles_Hotel_Long_Bar_in_Singapore.jpg"]];
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-document.getElementById('foods').innerHTML=foods.map(f=>`<tr><td data-l="음식">${esc(f[0])}</td><td data-l="어떤 맛">${esc(f[1])}</td><td data-l="추천 장소">${esc(f[2])}</td></tr>`).join('');
+document.getElementById('foods').innerHTML=foods.map(f=>`<article class="food"><img src="${esc(f[3])}" alt="${esc(f[0])}" loading="lazy"><div><h3>${esc(f[0])}</h3><p>${esc(f[1])}</p><p class="where">${esc(f[2])}</p><small>사진: <a href="${esc(f[6])}">${esc(f[4])}</a> · ${esc(f[5])}</small></div></article>`).join('');
 
 let saved={};try{saved=JSON.parse(localStorage.getItem('sg-check')||'{}')}catch(e){}
 document.querySelectorAll('.check').forEach(ul=>{
