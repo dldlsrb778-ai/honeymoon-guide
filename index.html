@@ -171,9 +171,11 @@ footer{font-size:14px;color:var(--mute);text-align:center}
     <dt>오후</dt><dd>호텔에서 휴식 (한낮 더위 피하기)</dd>
     <dt>저녁</dt><dd>칠리크랩</dd>
     <dt>밤</dt><dd>크리스마스 원더랜드 + 슈퍼트리 레이저쇼 → 스카이파크 전망대 또는 루프탑 바</dd></dl></div>
-  <div class="day"><div class="d">수<small>둘 중 하나</small></div><div class="opt">
-    <div class="card"><h3>A안 · 센토사</h3><p style="margin:0">유니버설 스튜디오 또는 아쿠아리움 → 비치클럽 → 일몰</p></div>
-    <div class="card"><h3>B안 · 로컬 투어 <span class="tag">추천</span></h3><p style="margin:0">차이나타운 치킨라이스 → 차이나타운 스트리트 마켓 → 부기스 · 하지레인 → 클락키 바쿠테 → 리버 크루즈 야경. 크루즈와 겹치지 않아요.</p></div></div></div>
+  <div class="day"><div class="d">수<small>로컬 투어</small></div><dl class="t">
+    <dt>점심</dt><dd>맥스웰 호커센터 치킨라이스</dd>
+    <dt>오후</dt><dd>차이나타운 스트리트 마켓 → 부기스 스트리트 · 하지레인</dd>
+    <dt>저녁</dt><dd>송파 바쿠테</dd>
+    <dt>밤</dt><dd>클락키 리버 크루즈 야경</dd></dl></div>
   <div class="day"><div class="d">목<small>크루즈 승선</small></div><dl class="t">
     <dt>아침</dt><dd>락사</dd>
     <dt>오전</dt><dd>체크아웃 → Grab으로 마리나베이 크루즈센터 (약 15분) → 승선</dd></dl></div>
@@ -304,7 +306,6 @@ spectra:[1.2846,103.8593,"스펙트라 쇼","마리나베이샌즈 앞 무료 �
 gardens:[1.2816,103.8636,"가든스바이더베이","플라워돔 · 클라우드 포레스트, 레이저쇼, 크리스마스 원더랜드","Gardens by the Bay","see"],
 merlion:[1.2868,103.8545,"머라이언 파크","대표 사진 명소","Merlion Park","see"],
 raffles:[1.2949,103.8545,"래플스 호텔 롱바","싱가포르 슬링 원조","Raffles Hotel Long Bar","see"],
-sentosa:[1.2540,103.8238,"센토사 · 유니버설 스튜디오","유니버설 스튜디오, 아쿠아리움, 비치클럽","Universal Studios Singapore","see"],
 gluttons:[1.2895,103.8560,"글루턴스 베이","호텔에서 걸어서, 사테 · 칠리크랩","Makansutra Gluttons Bay","food"],
 laupasat:[1.2806,103.8504,"라우파삿 사테 거리","밤에 열리는 꼬치 거리","Lau Pa Sat","food"],
 maxwell:[1.2803,103.8448,"맥스웰 호커센터","티엔티엔 치킨라이스","Maxwell Food Centre","food"],
@@ -320,8 +321,7 @@ clarke:[1.2906,103.8465,"클락키","리버 크루즈 야경","Clarke Quay","sho
 const D={
 mon:["월 · 도착",["jewel","hotel","gluttons","laupasat","spectra"],"공항 → 호텔 → 저녁은 글루턴스 베이나 라우파삿 중 한 곳 → 스펙트라 쇼"],
 tue:["화 · 가든스바이더베이",["hotel","gardens","jumbo","mbs"],"가든스바이더베이 → 호텔 휴식 → 칠리크랩 → 레이저쇼 · 원더랜드 → 스카이파크 야경"],
-wedB:["수 · B안 로컬",["maxwell","chinatown","bugis","haji","songfa","clarke"],"치킨라이스 → 차이나타운 마켓 → 부기스 · 하지레인 → 바쿠테 → 클락키 리버 크루즈"],
-wedA:["수 · A안 센토사",["hotel","sentosa"],"센토사에서 하루: 유니버설 스튜디오 또는 아쿠아리움 → 비치클럽 → 일몰"],
+wedB:["수 · 로컬 투어",["maxwell","chinatown","bugis","haji","songfa","clarke"],"치킨라이스 → 차이나타운 마켓 → 부기스 · 하지레인 → 바쿠테 → 클락키 리버 크루즈"],
 thu:["목 · 승선",["katong","hotel","cruise"],"아침 락사 → 체크아웃 → 크루즈센터"],
 all:["전체 장소",Object.keys(P),"이번 여행에서 소개한 장소 전체예요"]};
 const col={stay:"#141824",see:"#1d6fd8",food:"#d62a36",shop:"#127a52"};
@@ -341,7 +341,7 @@ const show=k=>{
     const m=route?L.marker([p[0],p[1]],{icon:L.divIcon({className:'',html:`<div class="num" style="background:${col[p[5]]}">${i+1}</div>`,iconSize:[28,28],iconAnchor:[14,14]})}):L.circleMarker([p[0],p[1]],{radius:9,color:'#fff',weight:2,fillColor:col[p[5]],fillOpacity:1});
     m.bindPopup(pop).bindTooltip(esc(p[2])).addTo(layer);
   });
-  const far=new Set(['jewel','katong','sentosa']);let fit=ids.filter(id=>!far.has(id));if(fit.length<2||k==='all')fit=ids;
+  const far=new Set(['jewel','katong']);let fit=ids.filter(id=>!far.has(id));if(fit.length<2||k==='all')fit=ids;
   map.fitBounds(fit.map(id=>[P[id][0],P[id][1]]),{padding:[40,40],maxZoom:15});
   note.innerHTML=esc(txt)+(route?'<ol class="stops">'+pts.map((p,i)=>`<li><span class="num" style="background:${col[p[5]]}">${i+1}</span>${esc(p[2])}${far.has(ids[i])&&fit!==ids?' <small>(지도 밖, 시내에서 멀어요)</small>':''}</li>`).join('')+'</ol>':'');
   lg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
