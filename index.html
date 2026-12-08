@@ -87,6 +87,12 @@ footer{font-size:14px;color:var(--mute);text-align:center}
 .leaflet-popup-content{font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;margin:12px 14px}
 .leaflet-popup-content b{font-size:16px}
 .leaflet-popup-content a{color:#d62a36}
+.legend button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.legend button[aria-pressed=false]{opacity:1}
+.stops{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--ink);font-size:15px}
+.stops li{display:flex;align-items:center;gap:8px;margin:0}
+.stops .num{display:inline-block;width:24px;height:24px;line-height:24px;font-size:13px;flex:none}
+.num{width:28px;height:28px;border-radius:50%;color:#fff;font:700 14px/28px "Noto Sans KR",sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 </style>
 
 
@@ -107,7 +113,7 @@ footer{font-size:14px;color:var(--mute);text-align:center}
 <div class="warn">수요일 00:13 비행기 = 화요일 밤에 공항에 가야 해요!</div>
 
 <nav>
-  <a href="#map-sec">지도</a><a href="#prep">출발 전 준비</a><a href="#city">시내 (월~목)</a><a href="#cruise">디즈니 크루즈</a><a href="#back">마지막 날 &amp; 귀국</a><a href="#food">꼭 먹을 음식</a><a href="#shop">시장 · 쇼핑</a>
+  <a href="#prep">출발 전 준비</a><a href="#city">시내 (월~목)</a><a href="#cruise">디즈니 크루즈</a><a href="#back">마지막 날 &amp; 귀국</a><a href="#food">꼭 먹을 음식</a><a href="#shop">시장 · 쇼핑</a>
 </nav>
 
 <section class="band" id="prep"><div class="wrap">
@@ -152,6 +158,9 @@ footer{font-size:14px;color:var(--mute);text-align:center}
 <section class="band" id="city" style="background:var(--soft)"><div class="wrap">
   <h2>싱가포르 시내 · 월~목</h2>
   <p class="lead">호텔이 마리나베이 한가운데라 주요 관광지와 크루즈 터미널(택시 15분)이 모두 가까워요.</p>
+  <div class="legend" id="legend" role="group" aria-label="요일 선택"></div>
+  <div id="map"></div>
+  <div class="note" id="map-note" style="margin-bottom:8px"></div>
   <div class="day"><div class="d">월<small>도착 · 야경</small></div><dl class="t">
     <dt>오후</dt><dd>창이공항 도착 → 주얼 창이 실내 폭포 → 호텔 체크인, 휴식</dd>
     <dt>저녁</dt><dd>라우파삿 사테 거리 또는 글루턴스 베이 (호텔에서 걸어서)</dd>
@@ -197,13 +206,6 @@ footer{font-size:14px;color:var(--mute);text-align:center}
     <dt>21:00</dt><dd>체크인 → 출국 심사 → 라운지 · 유료 샤워 · 면세점</dd>
     <dt>00:13</dt><dd><b>출발</b></dd></dl></div>
   <p class="note">갈아입을 옷과 세면도구는 기내용 가방에 따로 넣어두세요.</p>
-</div></section>
-
-<section class="band" id="map-sec"><div class="wrap">
-  <h2>여행 지도</h2>
-  <p class="lead">점을 누르면 설명과 구글 지도 링크가 나와요. 위치는 대략적인 표시예요.</p>
-  <div class="legend" id="legend"></div>
-  <div id="map"></div>
 </div></section>
 
 <section class="band" id="food"><div class="wrap">
@@ -293,48 +295,59 @@ const ro=new ResizeObserver(draw);ro.observe(s);
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 {
-const cats={stay:["숙소 · 교통","#141824"],see:["관광 · 야경","#1d6fd8"],food:["맛집","#d62a36"],shop:["시장 · 쇼핑","#127a52"]};
-const places=[
-["stay",1.2914,103.8573,"파크로열 컬렉션 마리나베이","숙소 (월~목, 월~화)","PARKROYAL COLLECTION Marina Bay"],
-["stay",1.2684,103.8652,"마리나베이 크루즈센터","디즈니 크루즈 승선 · 하선 (호텔에서 택시 약 15분)","Marina Bay Cruise Centre Singapore"],
-["stay",1.3602,103.9898,"주얼 창이 · 창이공항","도착일 폭포 구경, 귀국일 반나절 보내기","Jewel Changi Airport"],
-["see",1.2834,103.8607,"마리나베이샌즈 스카이파크","전망대 · 루프탑 야경","Marina Bay Sands SkyPark"],
-["see",1.2846,103.8593,"스펙트라 쇼","마리나베이샌즈 앞 무료 분수쇼","Spectra Marina Bay Sands"],
-["see",1.2816,103.8636,"가든스바이더베이","플라워돔 · 클라우드 포레스트, 슈퍼트리 레이저쇼, 12월 크리스마스 원더랜드","Gardens by the Bay"],
-["see",1.2868,103.8545,"머라이언 파크","싱가포르 대표 사진 명소","Merlion Park"],
-["see",1.2949,103.8545,"래플스 호텔 롱바","싱가포르 슬링 원조","Raffles Hotel Long Bar"],
-["see",1.2540,103.8238,"센토사 · 유니버설 스튜디오","수요일 A안","Universal Studios Singapore"],
-["food",1.2895,103.8560,"글루턴스 베이","호텔에서 걸어서, 칠리크랩 · 사테 · 볶음면","Makansutra Gluttons Bay"],
-["food",1.2806,103.8504,"라우파삿 사테 거리","밤에 열리는 꼬치 거리","Lau Pa Sat"],
-["food",1.2803,103.8448,"맥스웰 호커센터","티엔티엔 치킨라이스","Maxwell Food Centre"],
-["food",1.2898,103.8452,"점보 씨푸드 (리버사이드 포인트)","칠리크랩, 클락키 야경","Jumbo Seafood Riverside Point"],
-["food",1.2885,103.8468,"송파 바쿠테","후추 갈비탕, 국물 리필","Song Fa Bak Kut Teh New Bridge Road"],
-["food",1.3051,103.8625,"힐스트리트 타이화","미쉐린 바찬 미 뽁","Hill Street Tai Hwa Pork Noodle"],
-["food",1.3051,103.9045,"328 카통 락사","카통 지역 락사","328 Katong Laksa"],
-["shop",1.2836,103.8443,"차이나타운 스트리트 마켓","기념품, 저녁 등불","Chinatown Street Market Singapore"],
-["shop",1.3006,103.8551,"부기스 스트리트","저렴한 쇼핑 · 기념품","Bugis Street"],
-["shop",1.3007,103.8588,"하지레인 · 아랍스트리트","감성 골목, 카페","Haji Lane"],
-["shop",1.3025,103.8343,"오차드로드 · 다카시마야","크리스마스 조명, 키노쿠니야","Ngee Ann City Takashimaya"],
-["shop",1.2906,103.8465,"클락키","리버 크루즈, 야경","Clarke Quay"]];
+const P={
+hotel:[1.2914,103.8573,"파크로열 컬렉션 마리나베이","숙소","PARKROYAL COLLECTION Marina Bay","stay"],
+cruise:[1.2684,103.8652,"마리나베이 크루즈센터","디즈니 크루즈 승선 (호텔에서 택시 약 15분)","Marina Bay Cruise Centre Singapore","stay"],
+jewel:[1.3602,103.9898,"주얼 창이","도착 후 실내 폭포 레인 보텍스","Jewel Changi Airport","stay"],
+mbs:[1.2834,103.8607,"마리나베이샌즈 스카이파크","전망대 · 루프탑 야경","Marina Bay Sands SkyPark","see"],
+spectra:[1.2846,103.8593,"스펙트라 쇼","마리나베이샌즈 앞 무료 분수쇼","Spectra Marina Bay Sands","see"],
+gardens:[1.2816,103.8636,"가든스바이더베이","플라워돔 · 클라우드 포레스트, 레이저쇼, 크리스마스 원더랜드","Gardens by the Bay","see"],
+merlion:[1.2868,103.8545,"머라이언 파크","대표 사진 명소","Merlion Park","see"],
+raffles:[1.2949,103.8545,"래플스 호텔 롱바","싱가포르 슬링 원조","Raffles Hotel Long Bar","see"],
+sentosa:[1.2540,103.8238,"센토사 · 유니버설 스튜디오","유니버설 스튜디오, 아쿠아리움, 비치클럽","Universal Studios Singapore","see"],
+gluttons:[1.2895,103.8560,"글루턴스 베이","호텔에서 걸어서, 사테 · 칠리크랩","Makansutra Gluttons Bay","food"],
+laupasat:[1.2806,103.8504,"라우파삿 사테 거리","밤에 열리는 꼬치 거리","Lau Pa Sat","food"],
+maxwell:[1.2803,103.8448,"맥스웰 호커센터","티엔티엔 치킨라이스","Maxwell Food Centre","food"],
+jumbo:[1.2898,103.8452,"점보 씨푸드 (리버사이드 포인트)","칠리크랩","Jumbo Seafood Riverside Point","food"],
+songfa:[1.2885,103.8468,"송파 바쿠테","후추 갈비탕","Song Fa Bak Kut Teh New Bridge Road","food"],
+taihwa:[1.3051,103.8625,"힐스트리트 타이화","미쉐린 바찬 미 뽁","Hill Street Tai Hwa Pork Noodle","food"],
+katong:[1.3051,103.9045,"328 카통 락사","락사","328 Katong Laksa","food"],
+chinatown:[1.2836,103.8443,"차이나타운 스트리트 마켓","기념품, 저녁 등불","Chinatown Street Market Singapore","shop"],
+bugis:[1.3006,103.8551,"부기스 스트리트","저렴한 쇼핑 · 기념품","Bugis Street","shop"],
+haji:[1.3007,103.8588,"하지레인 · 아랍스트리트","감성 골목, 카페","Haji Lane","shop"],
+orchard:[1.3025,103.8343,"오차드로드 · 다카시마야","크리스마스 조명, 키노쿠니야","Ngee Ann City Takashimaya","shop"],
+clarke:[1.2906,103.8465,"클락키","리버 크루즈 야경","Clarke Quay","shop"]};
+const D={
+mon:["월 · 도착",["jewel","hotel","gluttons","laupasat","spectra"],"공항 → 호텔 → 저녁은 글루턴스 베이나 라우파삿 중 한 곳 → 스펙트라 쇼"],
+tue:["화 · 가든스바이더베이",["hotel","gardens","jumbo","mbs"],"가든스바이더베이 → 호텔 휴식 → 칠리크랩 → 레이저쇼 · 원더랜드 → 스카이파크 야경"],
+wedB:["수 · B안 로컬",["maxwell","chinatown","bugis","haji","songfa","clarke"],"치킨라이스 → 차이나타운 마켓 → 부기스 · 하지레인 → 바쿠테 → 클락키 리버 크루즈"],
+wedA:["수 · A안 센토사",["hotel","sentosa"],"센토사에서 하루: 유니버설 스튜디오 또는 아쿠아리움 → 비치클럽 → 일몰"],
+thu:["목 · 승선",["katong","hotel","cruise"],"아침 락사 → 체크아웃 → 크루즈센터"],
+all:["전체 장소",Object.keys(P),"이번 여행에서 소개한 장소 전체예요"]};
+const col={stay:"#141824",see:"#1d6fd8",food:"#d62a36",shop:"#127a52"};
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 try{
 const map=L.map('map',{scrollWheelZoom:false}).setView([1.2905,103.855],14);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
-const groups={};
-for(const k in cats)groups[k]=L.layerGroup().addTo(map);
-places.forEach(([c,lat,lng,name,desc,q])=>{
-  L.circleMarker([lat,lng],{radius:9,color:'#fff',weight:2,fillColor:cats[c][1],fillOpacity:1})
-   .bindPopup(`<b>${esc(name)}</b><br>${esc(desc)}<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">구글 지도에서 보기 →</a>`)
-   .bindTooltip(esc(name)).addTo(groups[c]);
-});
-const lg=document.getElementById('legend');
-lg.innerHTML=Object.entries(cats).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="true"><i style="background:${v[1]}"></i>${v[0]}</button>`).join('')+'<button type="button" id="all-sg">싱가포르 전체 보기</button>';
-lg.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.id==='all-sg'){map.fitBounds(places.map(p=>[p[1],p[2]]),{padding:[30,30]});return}
-  const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);
-  on?groups[b.dataset.k].addTo(map):map.removeLayer(groups[b.dataset.k]);
-});
+const layer=L.layerGroup().addTo(map);
+const lg=document.getElementById('legend'),note=document.getElementById('map-note');
+lg.innerHTML=Object.entries(D).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="false">${esc(v[0])}</button>`).join('');
+const show=k=>{
+  layer.clearLayers();const [,ids,txt]=D[k],route=k!=='all';
+  const pts=ids.map(id=>P[id]);
+  if(route&&pts.length>1)L.polyline(pts.map(p=>[p[0],p[1]]),{color:'#d62a36',weight:3,opacity:.7,dashArray:'6 8'}).addTo(layer);
+  pts.forEach((p,i)=>{
+    const pop=`<b>${esc(p[2])}</b><br>${esc(p[3])}<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p[4])}" target="_blank" rel="noopener">구글 지도에서 보기 →</a>`;
+    const m=route?L.marker([p[0],p[1]],{icon:L.divIcon({className:'',html:`<div class="num" style="background:${col[p[5]]}">${i+1}</div>`,iconSize:[28,28],iconAnchor:[14,14]})}):L.circleMarker([p[0],p[1]],{radius:9,color:'#fff',weight:2,fillColor:col[p[5]],fillOpacity:1});
+    m.bindPopup(pop).bindTooltip(esc(p[2])).addTo(layer);
+  });
+  const far=new Set(['jewel','katong','sentosa']);let fit=ids.filter(id=>!far.has(id));if(fit.length<2||k==='all')fit=ids;
+  map.fitBounds(fit.map(id=>[P[id][0],P[id][1]]),{padding:[40,40],maxZoom:15});
+  note.innerHTML=esc(txt)+(route?'<ol class="stops">'+pts.map((p,i)=>`<li><span class="num" style="background:${col[p[5]]}">${i+1}</span>${esc(p[2])}${far.has(ids[i])&&fit!==ids?' <small>(지도 밖, 시내에서 멀어요)</small>':''}</li>`).join('')+'</ol>':'');
+  lg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+};
+lg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});
+show('mon');
 }catch(err){document.getElementById('map').textContent='지도를 불러오지 못했어요. 새로고침해 주세요.'}
 }
 </script>
