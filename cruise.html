@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>디즈니 크루즈 가이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel, for family
+   IDEA companion to the main guide: the ship as a map of zones, plus a Korean manual for the English app
+   PICTURE sea band with the ship drawn large
+   COLOUR white ground, sea green lead, Singapore red accent, night navy band
+   TYPE Noto Sans KR 900 + Noto Sans KR
+   LAYOUT title over ship band; sticky nav; full-width sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--ink:light-dark(#141824,#eef0f6);--mute:light-dark(#5a6070,#a6acbd);--red:light-dark(#d62a36,#ff5a63);--green:light-dark(#127a52,#3fcf8e);--line:light-dark(#e3e5ea,#2a3045);--soft:light-dark(#eaf6f0,#13241e);--rsoft:light-dark(#fbf1f1,#1c1a28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+.hero{background:#0f2a3a;color:#fff;padding-bottom:0;padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+.hero a{color:#9fe0c4;font-size:15px}
+.hero h1{font-weight:900;font-size:clamp(32px,5.4vw,52px);line-height:1.1;letter-spacing:-.02em;margin:10px 0}
+.hero p{margin:0;color:#c9dbe3;max-width:46em}
+.sea{height:clamp(140px,20vw,210px);margin-top:18px;position:relative}
+.sea svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;padding-inline:max(5vw,16px)}
+nav a{display:inline-block;padding:12px 10px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:500}
+nav a:hover{color:var(--green)}
+h2{font-size:clamp(26px,3.4vw,34px);font-weight:900;letter-spacing:-.02em;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px}
+h3{font-size:19px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:10px;padding:18px 20px;background:var(--bg)}
+.card.tint{background:var(--rsoft);border-color:transparent}
+ul,ol{margin:0;padding-left:1.2em}li{margin:4px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td:first-child{font-weight:700}
+code{font-family:ui-monospace,Consolas,monospace;background:var(--soft);padding:1px 6px;border-radius:4px;font-size:.92em;white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:10px 0 10px 46px;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;font-weight:900;display:grid;place-items:center}
+.warn{border-left:4px solid var(--red);background:var(--rsoft);padding:12px 16px;border-radius:0 8px 8px 0;margin-top:16px}
+.ok{border-left:4px solid var(--green);background:var(--soft);padding:12px 16px;border-radius:0 8px 8px 0;margin-top:16px}
+.day{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;padding:16px 0;border-top:1px solid var(--line)}
+.day b{font-size:22px;font-weight:900;color:var(--green);line-height:1.1}
+.day b small{display:block;font-size:14px;color:var(--mute);font-weight:500;margin-top:4px}
+.src{font-size:14px;color:var(--mute)}.src a{color:inherit}
+@media(max-width:600px){.day{grid-template-columns:1fr;gap:6px}table{font-size:14px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:500}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <a href="./">← 신혼여행 가이드로 돌아가기</a>
+    <h1>디즈니 어드벤처호<br>크루즈 &amp; 앱 가이드</h1>
+    <p>배 안에서 즐길 것, 커플 추천 코스, 영어 앱을 한국어로 쓰는 방법을 모았어요.</p>
+  </div>
+  <div class="sea" id="sea" aria-hidden="true"></div>
+</header>
+
+<nav><a href="#ship">배 소개</a><a href="#fun">즐길 것</a><a href="#dining">식사</a><a href="#bars">바</a><a href="#relax">수영장 · 스파</a><a href="#couple">커플 BEST 7</a><a href="#plan">4박 일정</a><a href="#app">앱 사용법</a><a href="#words">단어 사전</a></nav>
+
+<section class="band" id="ship"><div class="wrap">
+  <h2>배 소개</h2>
+  <p class="lead">디즈니 크루즈가 아시아에서 처음 운항하는 배예요. 기항지 없이 바다에서만 머물러서 배 자체가 하나의 디즈니 리조트예요.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>테마 구역</th><th>특징</th></tr></thead><tbody id="zones"></tbody></table></div>
+</div></section>
+
+<section class="band" id="fun" style="background:var(--soft)"><div class="wrap">
+  <h2>꼭 즐길 것</h2>
+  <p class="lead">공연과 불꽃놀이 일정은 항해마다 달라요. 승선 후 앱에서 확인하세요.</p>
+  <div class="grid">
+    <div class="card"><h3>아이언사이클 테스트 런</h3><ul>
+      <li>디즈니 크루즈 최초의 롤러코스터, 마블 랜딩</li>
+      <li>길이 약 250m, 속도 약 시속 60km로 알려져 있어요</li>
+      <li>키 120cm 이상</li>
+      <li>승선 첫날이나 아침 일찍, 저녁 식사 시간이 한산해요</li></ul></div>
+    <div class="card"><h3>공연 5가지</h3><ul>
+      <li>어벤져스 어셈블! (가든 스테이지)</li>
+      <li>리멤버 (Remember)</li>
+      <li>모아나: 콜 오브 더 씨</li>
+      <li>디즈니 씨즈 더 어드벤처</li>
+      <li>베이맥스 슈퍼 엑서사이즈 엑스포</li></ul>
+      <p style="margin:10px 0 0">극장 좌석은 앱에서 미리 예약하세요. 하루 하나씩 보면 거의 다 볼 수 있어요.</p></div>
+    <div class="card"><h3>라이온 킹 불꽃놀이</h3><p style="margin:0">바다 한가운데서 보는 라이온 킹 테마 불꽃놀이. 날짜와 시간은 앱에서 확인하세요.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="dining"><div class="wrap">
+  <h2>식사</h2>
+  <p class="lead">팔로 트라토리아는 인기가 많아요. 지금 앱에서 예약을 확인하세요.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>장소</th><th>특징</th><th>요금</th></tr></thead><tbody>
+    <tr><td data-l="장소">로테이션 레스토랑</td><td data-l="특징">테마 레스토랑 6곳 중 3곳을 저녁마다 돌아가며 가요. 서빙 팀이 같이 이동해요</td><td data-l="요금">포함</td></tr>
+    <tr><td data-l="장소">픽사 마켓 레스토랑</td><td data-l="특징">메인 뷔페. 승선 첫날 점심, 아침 식사</td><td data-l="요금">포함</td></tr>
+    <tr><td data-l="장소">팔로 트라토리아</td><td data-l="특징">성인 전용 이탈리안. 신혼여행 저녁으로 추천</td><td data-l="요금">추가</td></tr>
+    <tr><td data-l="장소">마이크 &amp; 설리: 플레이버스 오브 아시아</td><td data-l="특징">몬스터 주식회사 테마 아시아 요리</td><td data-l="요금">추가</td></tr>
+    <tr><td data-l="장소">바샤 커피 · TWG 티</td><td data-l="특징">7층</td><td data-l="요금">유료</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section class="band" id="bars" style="background:var(--rsoft)"><div class="wrap">
+  <h2>바 · 라운지</h2>
+  <p class="lead">추천 밤 코스: 스펠바운드 칵테일 → 바이유 라운지 → 갑판 야경 산책</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>장소</th><th>분위기</th></tr></thead><tbody>
+    <tr><td data-l="장소">티아나의 바이유 라운지</td><td data-l="분위기">공주와 개구리 테마, 인테리어가 예쁘다는 평</td></tr>
+    <tr><td data-l="장소">스펠바운드</td><td data-l="분위기">백설공주 사악한 여왕 테마 칵테일 바, 사진 명소</td></tr>
+    <tr><td data-l="장소">버커니어 바</td><td data-l="분위기">해적 테마, 구석에 있어 조용해요</td></tr>
+    <tr><td data-l="장소">타베르나 포르토로소</td><td data-l="분위기">루카 테마 스포츠 바</td></tr>
+    <tr><td data-l="장소">인피니티 바</td><td data-l="분위기">인피니티 풀 2개와 자쿠지 옆, 바다 보며 한잔</td></tr>
+    <tr><td data-l="장소">웨이파인더 바</td><td data-l="분위기">모아나 수영장 옆</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section class="band" id="relax"><div class="wrap">
+  <h2>수영장 · 스파</h2>
+  <div class="grid">
+    <div class="card"><h3>수영장</h3><ul>
+      <li><b>웨이파인더 베이</b>: 모아나 테마 수영장</li>
+      <li><b>토이 스토리 플레이스</b>: 가족 수영장, 슬라이드, 물놀이터 (아이들이 많아요)</li>
+      <li><b>인피니티 풀</b>: 인피니티 엣지 수영장 2개 + 자쿠지, 바다 뷰</li></ul></div>
+    <div class="card"><h3>인피니트 블리스 스파 – 엘레미스 앳 씨</h3><ul>
+      <li>마사지, 페이셜 (추가 요금)</li>
+      <li>커플 마사지 예약 추천</li>
+      <li><b>써멀 구역</b>(사우나 · 온열 라운저)이 어른들이 조용히 쉬기 가장 좋다는 평</li></ul></div>
+  </div>
+  <div class="warn">이 배에는 <b>성인 전용 수영장이 없다</b>는 후기가 있어요. 조용히 쉬고 싶다면 스파 써멀 구역을 이용하세요.</div>
+</div></section>
+
+<section class="band" id="couple" style="background:var(--soft)"><div class="wrap">
+  <h2>신혼부부 추천 BEST 7</h2>
+  <p class="lead">가족 중심의 배라 아이들이 많아요. 아래 코스로 둘만의 시간을 만들어 보세요.</p>
+  <div class="grid">
+    <div class="card"><ol class="steps">
+      <li>팔로 트라토리아 성인 전용 디너</li>
+      <li>스파 커플 마사지 + 써멀 구역</li>
+      <li>스펠바운드 칵테일 바</li>
+      <li>인피니티 풀에서 바다 보며 자쿠지</li>
+      <li>라이온 킹 불꽃놀이</li>
+      <li>아이언사이클 같이 타기</li>
+      <li>샌프란소쿄 영화관에서 디즈니 영화 데이트</li></ol></div>
+    <div class="card"><h3>허니문 알리는 법</h3><ul>
+      <li>앱에는 따로 메뉴가 없어요</li>
+      <li>출발 전: 예약한 곳(디즈니 고객센터 또는 여행사)에 "Honeymoon" 메모 요청</li>
+      <li>배에서: Guest Services나 첫날 저녁 서빙 팀에 "We're on our honeymoon"</li>
+      <li>객실 문에 "Just Married" 자석 장식 (철문이라 자석만 붙어요)</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap">
+  <h2>4박 5일 추천 일정</h2>
+  <div class="day"><b>1일차<small>목 · 승선</small></b><div>승선 → 픽사 마켓 점심 → 아이언사이클 (첫날이라 한산) → 구명 훈련 → 출항 파티 → 디너 → 공연 ①</div></div>
+  <div class="day"><b>2일차<small>금</small></b><div>웨이파인더 베이 수영 → 샌프란소쿄 오락실 · 영화 → 어벤져스 어셈블! → 디너 → 스펠바운드 칵테일</div></div>
+  <div class="day"><b>3일차<small>토 · 커플 데이</small></b><div>늦잠 → 스파 커플 마사지 + 써멀 구역 → 인피니티 풀 → 팔로 트라토리아 디너 → 공연 ② → 바이유 라운지</div></div>
+  <div class="day"><b>4일차<small>일</small></b><div>캐릭터 사진 → 타운 스퀘어 쇼핑 · 바샤 커피 → 공연 ③ → 불꽃놀이 → 버커니어 바</div></div>
+  <div class="day"><b>5일차<small>월 · 하선</small></b><div>픽사 마켓 조식 → 하선</div></div>
+  <p class="src" style="margin-top:12px">공연 · 불꽃놀이 날짜는 항해마다 달라요. 승선 후 앱을 보고 맞춰 바꾸세요.</p>
+</div></section>
+
+<section class="band" id="app" style="background:var(--soft)"><div class="wrap">
+  <h2>앱 사용법 (Disney Cruise Line Navigator)</h2>
+  <p class="lead">메뉴 이름은 앱 버전에 따라 다를 수 있어요. 화면이 다르면 구글 렌즈나 파파고 카메라 번역을 써보세요.</p>
+  <div class="grid">
+    <div class="card"><h3>1. 로그인 · 예약 연결</h3><ol class="steps">
+      <li>예약할 때 쓴 디즈니 계정으로 로그인</li>
+      <li><code>Link a Reservation</code> 누르기</li>
+      <li>예약번호, 성(Last Name), 생년월일 입력</li>
+      <li>배우자도 설치해서 같은 예약에 연결</li></ol>
+      <p style="margin:8px 0 0;color:var(--mute);font-size:15px">출발 전에는 "At Home" 모드로 보이고, 배에 타야 모든 기능이 열려요.</p></div>
+    <div class="card"><h3>2. 출발 전에 할 일</h3><ol class="steps">
+      <li><code>My Online Check-In</code>: 서류 작성 (여권과 같은 영문 이름)</li>
+      <li>같은 곳에서 터미널 도착 시간(Port Arrival Time) 고르기. 이른 시간 추천</li>
+      <li>예약 창이 열리면 성인 전용 레스토랑 · 스파 예약</li>
+      <li>보고 싶은 활동은 즐겨찾기 → <code>My Plans</code> 달력에 모여요</li></ol></div>
+    <div class="card"><h3>3. 배에 탄 뒤 연결</h3><ol class="steps">
+      <li>휴대폰을 비행기 모드로</li>
+      <li>와이파이만 켜기</li>
+      <li><code>DCL-GUEST</code> 와이파이 연결</li>
+      <li>앱 실행: 인터넷 패키지 없이 무료</li></ol>
+      <p style="margin:8px 0 0;color:var(--mute);font-size:15px">일정표, 메뉴, 캐릭터 만남 시간, 오늘 레스토랑과 테이블 번호, 채팅을 볼 수 있어요.</p></div>
+  </div>
+  <div class="warn"><b>자주 하는 실수</b><ul style="margin-top:6px"><li>온라인 체크인을 안 해서 터미널에서 오래 기다림</li><li>여권과 앱의 영문 이름 철자가 다름</li><li>성인 전용 레스토랑 · 스파를 배에서 예약하려다 마감</li><li>배우자를 예약에 같이 추가하지 않음</li></ul></div>
+</div></section>
+
+<section class="band" id="words"><div class="wrap">
+  <h2>크루즈 단어 사전</h2>
+  <p class="lead">일정표와 안내문에 자주 나오는 말이에요.</p>
+  <div class="scroll"><table><thead><tr><th>영어</th><th>뜻</th></tr></thead><tbody id="dict"></tbody></table></div>
+</div></section>
+
+<footer class="band src"><div class="wrap">
+  <p>디즈니 어드벤처호는 2026년에 취항한 새 배라 공연, 레스토랑, 운영 시간이 바뀔 수 있어요. 최종 정보는 디즈니 크루즈 공식 앱과 사이트에서 확인하세요.</p>
+  <p>참고: <a href="https://media.disneywebcontent.com/StaticFiles/DTA-Domestic/pdf/DCL/DCL_FAQ_NavApp.pdf">Disney Navigator App FAQ</a> · <a href="https://www.cruisecritic.com/articles/first-look-disney-adventure-disney-cruise-line-biggest-ship-debuts-in-singapore">Cruise Critic</a> · <a href="https://www.klook.com/en-IN/blog/disney-adventure-cruise-singapore/">Klook</a> · <a href="https://www.kkday.com/en/blog/61975/singapore-disney-adventure-cruise-review">KKday</a> · <a href="https://mickeyblog.com/2026/01/23/making-the-most-of-disney-cruise-lines-navigator-app/">MickeyBlog</a> · <a href="https://www.undercovertourist.com/blog/disney-cruise-line-navigator-app/">Undercover Tourist</a> · <a href="https://travelingears.com/disney-adventure-adults-only-guide/">Traveling Ears</a> · <a href="https://www.cruisecritic.com/cruise/disney/disney-adventure">Cruise Critic 선박 정보</a> · <a href="https://www.disneyfoodblog.com/disney-cruise-line-the-disney-adventure-cruise-ship/">Disney Food Blog</a> · <a href="https://www.smartcruiser.com/cruise-ships/disney-adventure/">SmartCruiser</a> · <a href="https://www.travelwhilenerdy.com/blog/disney-adventure-cruise-review-first-impressions">Travel While Nerdy</a></p>
+</div></footer>
+
+<script>
+{
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const zones=[["마블 랜딩","롤러코스터 아이언사이클 테스트 런"],["디즈니 이매지네이션 가든","야외 정원과 가든 스테이지 공연"],["토이 스토리 플레이스","수영장과 워터 슬라이드"],["샌프란소쿄 스트리트","빅 히어로 6 테마, 오락실, 영화관 4개, 간식 키오스크, 바"],["웨이파인더 베이","모아나 테마"],["디즈니 디스커버리 리프","바다 테마 쇼핑 · 식사"],["타운 스퀘어","판타지 숲 느낌 광장, 바 · 상점 · 레스토랑"]];
+document.getElementById('zones').innerHTML=zones.map(z=>`<tr><td data-l="테마 구역">${esc(z[0])}</td><td data-l="특징">${esc(z[1])}</td></tr>`).join('');
+const dict=[["Embarkation","승선 (배 타기)"],["Disembarkation / Debarkation","하선 (배 내리기)"],["Muster Drill / Safety Drill","구명 훈련 (필수 참석)"],["Sail Away Party","출항 파티"],["Port Arrival Time","터미널 도착 시간"],["Deck","층 (Deck 7 = 7층)"],["Forward / Aft","배 앞쪽 / 뒤쪽"],["Port / Starboard","배 왼쪽 / 오른쪽"],["Stateroom","객실"],["Stateroom Host","객실 담당 직원"],["Guest Services","안내 데스크"],["Rotational Dining","저녁마다 레스토랑이 바뀌는 방식"],["Quick Service","간단한 식사 코너"],["Room Service","룸서비스"],["Adults Only (18+)","성인 전용"],["Dress Code","복장 규정"],["Cruise Casual","편한 복장"],["Gratuities","팁 (승무원 봉사료)"],["Key to the World Card","객실 카드 (열쇠 · 결제 · 신분증)"],["Sold Out / Waitlist","마감 / 대기 신청"]];
+document.getElementById('dict').innerHTML=dict.map(d=>`<tr><td>${esc(d[0])}</td><td>${esc(d[1])}</td></tr>`).join('');
+const s=document.getElementById('sea');
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight,g=H*.62,sw=Math.min(W*.62,620),sx=(W-sw)/2,sh=Math.min(H*.42,90);
+let waves='';for(let i=0;i<4;i++){const y=g+10+i*((H-g)/4);let d=`M0 ${y}`;for(let x=0;x<=W;x+=40)d+=` q10 -5 20 0 t20 0`;waves+=`<path d="${d}" stroke="#3fcf8e" stroke-opacity="${.5-i*.1}" fill="none" stroke-width="2"/>`}
+s.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><rect x="0" y="${g}" width="${W}" height="${H-g}" fill="#0a2230"/>${waves}
+<path d="M${sx} ${g-sh*.35} L${sx+sw} ${g-sh*.35} L${sx+sw*.93} ${g+8} L${sx+sw*.05} ${g+8} Z" fill="#1c2c64"/>
+<rect x="${sx}" y="${g-sh*.42}" width="${sw}" height="${sh*.08}" fill="#d62a36"/>
+<rect x="${sx+sw*.12}" y="${g-sh*.8}" width="${sw*.72}" height="${sh*.38}" rx="4" fill="#f4f4f8"/>
+<rect x="${sx+sw*.22}" y="${g-sh*1.05}" width="${sw*.5}" height="${sh*.25}" rx="4" fill="#e6e8f2"/>
+<path d="M${sx+sw*.25} ${g-sh*1.05} q${sw*.12} -${sh*.5} ${sw*.25} 0 q${sw*.1} -${sh*.35} ${sw*.2} 0" stroke="#ffcc4d" stroke-width="3" fill="none"/>
+<rect x="${sx+sw*.76}" y="${g-sh*1.35}" width="${sw*.07}" height="${sh*.55}" rx="3" fill="#d62a36"/>
+<rect x="${sx+sw*.76}" y="${g-sh*1.35}" width="${sw*.07}" height="${sh*.1}" fill="#141824"/></svg>`};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>
