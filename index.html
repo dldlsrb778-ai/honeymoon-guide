@@ -170,19 +170,10 @@ footer{font-size:14px;color:var(--mute);text-align:center}
   <p class="lead">토스뱅크 체크카드를 주로 쓰는 기준으로 정리했어요.</p>
 
   <div class="card tint"><h3>오늘의 기준 환율</h3>
-    <div class="rate"><div>1 SGD = <strong id="r-sgd">…</strong> 원</div><div>1 USD = <strong id="r-usd">…</strong> 원</div><div>1 USD = <strong id="r-usdsgd">…</strong> SGD</div></div>
+    <div class="rate"><div>1 SGD = <strong id="r-sgd">…</strong> 원</div><div>100 SGD = <strong id="r-100">…</strong> 원</div></div>
     <p class="note" id="r-note">환율을 불러오는 중이에요.</p></div>
 
-  <div class="grid" style="margin-top:18px">
-    <div class="card"><h3>원화로 바로 살까, 달러를 거칠까?</h3>
-      <div class="calc">
-        <label>1 USD = 원<input id="c-usdkrw" type="number" inputmode="decimal" value="1324"></label>
-        <label>1 SGD = 원<input id="c-sgdkrw" type="number" inputmode="decimal" value="1024"></label>
-        <label>1 USD = SGD<input id="c-usdsgd" type="number" inputmode="decimal" step="0.01" value="1.29"></label>
-        <label>필요한 금액 (SGD)<input id="c-need" type="number" inputmode="decimal" value="1000"></label>
-      </div>
-      <div id="c-out" class="res"></div>
-      <p class="note">달러를 거치면 환전을 두 번 해서 수수료나 환율 차이가 두 번 붙어요. 위 계산은 수수료 0원 기준이에요.</p></div>
+  <div style="margin-top:18px">
     <div class="card"><h3>현지 가격 계산기</h3>
       <div class="calc">
         <label>싱가포르 가격 (SGD)<input id="p-sgd" type="number" inputmode="decimal" value="6.5"></label>
@@ -420,29 +411,21 @@ const won=n=>Math.round(n).toLocaleString('ko-KR');
 let SGD=1024;
 const prices=[["호커센터 한 끼",6.5],["카야토스트 세트",6],["코피 (현지 커피)",2],["편의점 생수",1.8],["MRT 1회",2],["Grab 시내 이동",15],["칠리크랩 1kg",110],["래플스 싱가포르 슬링",40],["가든스바이더베이 돔 2곳 (1인)",53]];
 const renderPrices=()=>{$('prices').innerHTML=prices.map((p,i)=>`<tr data-i="${i}" style="cursor:pointer"><td data-l="물건">${p[0]}</td><td data-l="싱가포르 대략 가격">약 ${p[1]} SGD</td><td data-l="원화">약 ${won(p[1]*SGD)}원</td></tr>`).join('')};
-const calcEx=()=>{
-  const uk=+$('c-usdkrw').value,sk=+$('c-sgdkrw').value,us=+$('c-usdsgd').value,need=+$('c-need').value;
-  if(!(uk>0&&sk>0&&us>0&&need>0)){$('c-out').textContent='숫자를 모두 입력해 주세요.';return}
-  const direct=need*sk,via=need/us*uk,diff=via-direct;
-  $('c-out').innerHTML=`${need.toLocaleString()} SGD 기준<br>원화로 바로: <b>${won(direct)}원</b><br>달러 거쳐서: <b>${won(via)}원</b><br><span class="win">${diff>0?'원화로 바로 사는 게 '+won(diff)+'원 싸요':diff<0?'달러를 거치는 게 '+won(-diff)+'원 싸요 (수수료 두 번은 빼고 계산)':'차이가 없어요'}</span>`;
-};
 const calcP=()=>{
   const sg=+$('p-sgd').value,kr=+$('p-krw').value;if(!(sg>0)){$('p-out').textContent='가격을 입력해 주세요.';return}
   const k=sg*SGD;let t=`${sg} SGD = <b>약 ${won(k)}원</b>`;
   if(kr>0){const d=k-kr;t+=`<br><span class="win">${d>0?'한국보다 '+won(d)+'원 비싸요':d<0?'한국보다 '+won(-d)+'원 싸요':'한국과 같아요'}</span>`}
   $('p-out').innerHTML=t;
 };
-['c-usdkrw','c-sgdkrw','c-usdsgd','c-need'].forEach(id=>$(id).addEventListener('input',calcEx));
 ['p-sgd','p-krw'].forEach(id=>$(id).addEventListener('input',calcP));
 $('prices').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;$('p-sgd').value=prices[tr.dataset.i][1];calcP();$('p-sgd').scrollIntoView({behavior:'smooth',block:'center'})});
-renderPrices();calcEx();calcP();
-fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW,SGD').then(r=>r.json()).then(d=>{
-  const uk=d.rates.KRW,us=d.rates.SGD;SGD=uk/us;
-  $('r-sgd').textContent=won(SGD);$('r-usd').textContent=won(uk);$('r-usdsgd').textContent=us.toFixed(4);
-  $('r-note').textContent=`유럽중앙은행 기준 환율 (${d.date}, 하루 한 번 갱신). 토스뱅크 실제 환전 환율과는 조금 달라요. 계산기는 이 환율로 다시 계산돼요.`;
-  $('c-usdkrw').value=Math.round(uk);$('c-sgdkrw').value=Math.round(SGD);$('c-usdsgd').value=us.toFixed(4);
-  renderPrices();calcEx();calcP();
-}).catch(()=>{$('r-sgd').textContent='1,024';$('r-usd').textContent='1,324';$('r-usdsgd').textContent='1.29';$('r-note').textContent='실시간 환율을 불러오지 못해서 직접 알려주신 환율로 보여드려요.'});
+renderPrices();calcP();
+const loadRate=()=>fetch('https://api.frankfurter.dev/v1/latest?base=SGD&symbols=KRW').then(r=>r.json()).then(d=>{
+  SGD=d.rates.KRW;$('r-sgd').textContent=won(SGD);$('r-100').textContent=won(SGD*100);
+  $('r-note').textContent=`기준 환율 ${d.date} · 하루 한 번 갱신돼요. 토스뱅크 실제 환전 환율과는 조금 달라요.`;
+  renderPrices();calcP();
+}).catch(()=>{$('r-sgd').textContent=won(SGD);$('r-100').textContent=won(SGD*100);$('r-note').textContent='실시간 환율을 불러오지 못해서 1 SGD = 1,024원으로 계산했어요.'});
+loadRate();
 
 try{
   const am=L.map('atm-map',{scrollWheelZoom:false}).setView([1.2914,103.8573],15);
