@@ -93,6 +93,16 @@ footer{font-size:14px;color:var(--mute);text-align:center}
 .stops li{display:flex;align-items:center;gap:8px;margin:0}
 .stops .num{display:inline-block;width:24px;height:24px;line-height:24px;font-size:13px;flex:none}
 .num{width:28px;height:28px;border-radius:50%;color:#fff;font:700 14px/28px "Noto Sans KR",sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:10px 0}
+.calc label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.calc input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.res{font-size:17px;margin:8px 0 0}
+.res b{font-size:22px}
+.rate{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+.rate div{white-space:nowrap}
+.rate strong{font-size:clamp(26px,4vw,34px);font-weight:900;letter-spacing:-.02em}
+.win{color:var(--green);font-weight:700}
+#atm-map{height:min(60vh,460px);border-radius:10px;border:1px solid var(--line);z-index:0}
 </style>
 
 
@@ -113,7 +123,7 @@ footer{font-size:14px;color:var(--mute);text-align:center}
 <div class="warn">수요일 00:13 비행기 = 화요일 밤에 공항에 가야 해요!</div>
 
 <nav>
-  <a href="#prep">출발 전 준비</a><a href="#city">시내 (월~목)</a><a href="#cruise">디즈니 크루즈</a><a href="#back">마지막 날 &amp; 귀국</a><a href="#food">꼭 먹을 음식</a><a href="#shop">시장 · 쇼핑</a>
+  <a href="#prep">출발 전 준비</a><a href="#money">환전 · ATM</a><a href="#city">시내 (월~목)</a><a href="#cruise">디즈니 크루즈</a><a href="#back">마지막 날 &amp; 귀국</a><a href="#food">꼭 먹을 음식</a><a href="#shop">시장 · 쇼핑</a>
 </nav>
 
 <section class="band" id="prep"><div class="wrap">
@@ -153,6 +163,61 @@ footer{font-size:14px;color:var(--mute);text-align:center}
   <div class="card tint" style="margin-top:18px"><h3>가져가면 안 되는 것</h3>
     <ul class="no"><li><b>전자담배</b>: 반입 · 소지 자체가 불법, 큰 벌금</li><li><b>껌</b>: 판매 · 반입 금지</li><li><b>담배</b>: 면세 한도가 없어 한 갑부터 신고 · 과세</li><li><b>일부 약 성분</b>(코데인 등)은 허가가 필요할 수 있어요</li></ul>
   </div>
+</div></section>
+
+<section class="band" id="money"><div class="wrap">
+  <h2>환전 · 카드 · ATM</h2>
+  <p class="lead">토스뱅크 체크카드를 주로 쓰는 기준으로 정리했어요.</p>
+
+  <div class="card tint"><h3>오늘의 기준 환율</h3>
+    <div class="rate"><div>1 SGD = <strong id="r-sgd">…</strong> 원</div><div>1 USD = <strong id="r-usd">…</strong> 원</div><div>1 USD = <strong id="r-usdsgd">…</strong> SGD</div></div>
+    <p class="note" id="r-note">환율을 불러오는 중이에요.</p></div>
+
+  <div class="grid" style="margin-top:18px">
+    <div class="card"><h3>원화로 바로 살까, 달러를 거칠까?</h3>
+      <div class="calc">
+        <label>1 USD = 원<input id="c-usdkrw" type="number" inputmode="decimal" value="1324"></label>
+        <label>1 SGD = 원<input id="c-sgdkrw" type="number" inputmode="decimal" value="1024"></label>
+        <label>1 USD = SGD<input id="c-usdsgd" type="number" inputmode="decimal" step="0.01" value="1.29"></label>
+        <label>필요한 금액 (SGD)<input id="c-need" type="number" inputmode="decimal" value="1000"></label>
+      </div>
+      <div id="c-out" class="res"></div>
+      <p class="note">달러를 거치면 환전을 두 번 해서 수수료나 환율 차이가 두 번 붙어요. 위 계산은 수수료 0원 기준이에요.</p></div>
+    <div class="card"><h3>현지 가격 계산기</h3>
+      <div class="calc">
+        <label>싱가포르 가격 (SGD)<input id="p-sgd" type="number" inputmode="decimal" value="6.5"></label>
+        <label>한국 가격 (원, 비교용)<input id="p-krw" type="number" inputmode="decimal" value="9000"></label>
+      </div>
+      <div id="p-out" class="res"></div>
+      <p class="note">아래 표의 물건을 누르면 가격이 계산기에 들어가요.</p></div>
+  </div>
+
+  <div class="scroll" style="margin-top:18px"><table class="stack"><thead><tr><th>물건</th><th>싱가포르 대략 가격</th><th>원화</th></tr></thead><tbody id="prices"></tbody></table></div>
+  <p class="note">가격은 대략적인 참고값이에요. 가게와 시기에 따라 달라요.</p>
+
+  <div class="grid" style="margin-top:22px">
+    <div class="card"><h3>토스뱅크 준비하기</h3><ol>
+      <li>토스 앱에서 <b>토스뱅크 외화통장</b> 만들기</li>
+      <li>외화통장에서 <b>원화 → 싱가포르 달러(SGD)로 바로 환전</b></li>
+      <li>토스뱅크 체크카드의 <b>해외 결제 · 인출 계좌를 외화통장으로 지정</b></li>
+      <li>현지에서는 카드 결제 위주, 현금은 호커센터용으로 조금만</li></ol></div>
+    <div class="card"><h3>ATM 수수료</h3><ul>
+      <li>외화통장을 인출 계좌로 지정하면 <b>매달 5회 또는 누적 US$700까지</b> 토스뱅크 인출 수수료가 없어요 (먼저 닿는 기준)</li>
+      <li>넘으면 인출 금액의 <b>1% + US$3</b></li>
+      <li><b>현지 ATM 운영사 수수료는 따로</b> 붙을 수 있어요</li>
+      <li>5회 한도가 있으니 <b>조금씩 여러 번보다 한 번에</b> 뽑기</li></ul></div>
+    <div class="card"><h3>ATM 사용법</h3><ol>
+      <li>카드 넣고 언어 English 선택 → 비밀번호(PIN) 입력</li>
+      <li><b>Withdrawal</b>(출금) 선택 → 금액 선택</li>
+      <li>원화 환산(Conversion)을 물으면 <b>거절하고 SGD로</b> 진행</li>
+      <li><b>수수료(Fee) 안내가 뜨면</b> 확인하고, 원하지 않으면 Cancel</li></ol></div>
+  </div>
+
+  <h3 style="margin-top:26px">일정 근처 UOB ATM</h3>
+  <p class="note" style="margin-top:0">UOB는 트래블월렛 · 트래블로그 이용자 후기에서 현지 수수료가 없었다는 곳이에요. <b>토스뱅크 카드로도 무료인지는 확인하지 못했어요.</b> 출금 전에 화면의 수수료 안내를 꼭 보세요.</p>
+  <div class="legend" id="atm-legend"></div>
+  <div id="atm-map"></div>
+  <p class="note">ATM 위치: © OpenStreetMap contributors (ODbL). 실제 위치와 운영 여부는 다를 수 있어요.</p>
 </div></section>
 
 <section class="band" id="city" style="background:var(--soft)"><div class="wrap">
@@ -346,5 +411,53 @@ const show=k=>{
 lg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});
 show('mon');
 }catch(err){document.getElementById('map').textContent='지도를 불러오지 못했어요. 새로고침해 주세요.'}
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+let SGD=1024;
+const prices=[["호커센터 한 끼",6.5],["카야토스트 세트",6],["코피 (현지 커피)",2],["편의점 생수",1.8],["MRT 1회",2],["Grab 시내 이동",15],["칠리크랩 1kg",110],["래플스 싱가포르 슬링",40],["가든스바이더베이 돔 2곳 (1인)",53]];
+const renderPrices=()=>{$('prices').innerHTML=prices.map((p,i)=>`<tr data-i="${i}" style="cursor:pointer"><td data-l="물건">${p[0]}</td><td data-l="싱가포르 대략 가격">약 ${p[1]} SGD</td><td data-l="원화">약 ${won(p[1]*SGD)}원</td></tr>`).join('')};
+const calcEx=()=>{
+  const uk=+$('c-usdkrw').value,sk=+$('c-sgdkrw').value,us=+$('c-usdsgd').value,need=+$('c-need').value;
+  if(!(uk>0&&sk>0&&us>0&&need>0)){$('c-out').textContent='숫자를 모두 입력해 주세요.';return}
+  const direct=need*sk,via=need/us*uk,diff=via-direct;
+  $('c-out').innerHTML=`${need.toLocaleString()} SGD 기준<br>원화로 바로: <b>${won(direct)}원</b><br>달러 거쳐서: <b>${won(via)}원</b><br><span class="win">${diff>0?'원화로 바로 사는 게 '+won(diff)+'원 싸요':diff<0?'달러를 거치는 게 '+won(-diff)+'원 싸요 (수수료 두 번은 빼고 계산)':'차이가 없어요'}</span>`;
+};
+const calcP=()=>{
+  const sg=+$('p-sgd').value,kr=+$('p-krw').value;if(!(sg>0)){$('p-out').textContent='가격을 입력해 주세요.';return}
+  const k=sg*SGD;let t=`${sg} SGD = <b>약 ${won(k)}원</b>`;
+  if(kr>0){const d=k-kr;t+=`<br><span class="win">${d>0?'한국보다 '+won(d)+'원 비싸요':d<0?'한국보다 '+won(-d)+'원 싸요':'한국과 같아요'}</span>`}
+  $('p-out').innerHTML=t;
+};
+['c-usdkrw','c-sgdkrw','c-usdsgd','c-need'].forEach(id=>$(id).addEventListener('input',calcEx));
+['p-sgd','p-krw'].forEach(id=>$(id).addEventListener('input',calcP));
+$('prices').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;$('p-sgd').value=prices[tr.dataset.i][1];calcP();$('p-sgd').scrollIntoView({behavior:'smooth',block:'center'})});
+renderPrices();calcEx();calcP();
+fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW,SGD').then(r=>r.json()).then(d=>{
+  const uk=d.rates.KRW,us=d.rates.SGD;SGD=uk/us;
+  $('r-sgd').textContent=won(SGD);$('r-usd').textContent=won(uk);$('r-usdsgd').textContent=us.toFixed(4);
+  $('r-note').textContent=`유럽중앙은행 기준 환율 (${d.date}, 하루 한 번 갱신). 토스뱅크 실제 환전 환율과는 조금 달라요. 계산기는 이 환율로 다시 계산돼요.`;
+  $('c-usdkrw').value=Math.round(uk);$('c-sgdkrw').value=Math.round(SGD);$('c-usdsgd').value=us.toFixed(4);
+  renderPrices();calcEx();calcP();
+}).catch(()=>{$('r-sgd').textContent='1,024';$('r-usd').textContent='1,324';$('r-usdsgd').textContent='1.29';$('r-note').textContent='실시간 환율을 불러오지 못해서 직접 알려주신 환율로 보여드려요.'});
+
+try{
+  const am=L.map('atm-map',{scrollWheelZoom:false}).setView([1.2914,103.8573],15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(am);
+  const lay=L.layerGroup().addTo(am);
+  fetch('atm-uob.json').then(r=>r.json()).then(A=>{
+    const keys=Object.keys(A),lg=$('atm-legend');
+    lg.innerHTML=keys.map(k=>`<button type="button" data-k="${k}" aria-pressed="false">${k}</button>`).join('');
+    const show=k=>{lay.clearLayers();
+      A[k].forEach(([la,lo,n,dist])=>L.circleMarker([la,lo],{radius:9,color:'#fff',weight:2,fillColor:'#1d4ed8',fillOpacity:1}).bindPopup(`<b>UOB ATM</b><br>${n?n.replace(/[&<>]/g,''):'위치 이름 없음'}<br>${k}에서 약 ${dist}m<br><a href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&travelmode=walking" target="_blank" rel="noopener">걸어서 길 찾기 →</a>`).addTo(lay));
+      if(A[k].length)am.fitBounds(A[k].map(a=>[a[0],a[1]]),{padding:[50,50],maxZoom:17});
+      lg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));};
+    lg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});
+    show(keys[0]);
+  });
+}catch(err){$('atm-map').textContent='지도를 불러오지 못했어요.'}
 }
 </script>
