@@ -176,15 +176,11 @@ footer{font-size:14px;color:var(--mute);text-align:center}
   <div style="margin-top:18px">
     <div class="card"><h3>현지 가격 계산기</h3>
       <div class="calc">
-        <label>싱가포르 가격 (SGD)<input id="p-sgd" type="number" inputmode="decimal" value="6.5"></label>
-        <label>한국 가격 (원, 비교용)<input id="p-krw" type="number" inputmode="decimal" value="9000"></label>
+        <label>싱가포르 가격 (SGD)<input id="p-sgd" type="number" inputmode="decimal" value="40"></label>
       </div>
       <div id="p-out" class="res"></div>
-      <p class="note">아래 표의 물건을 누르면 가격이 계산기에 들어가요.</p></div>
+    </div>
   </div>
-
-  <div class="scroll" style="margin-top:18px"><table class="stack"><thead><tr><th>물건</th><th>싱가포르 대략 가격</th><th>원화</th></tr></thead><tbody id="prices"></tbody></table></div>
-  <p class="note">가격은 대략적인 참고값이에요. 가게와 시기에 따라 달라요.</p>
 
   <div class="grid" style="margin-top:22px">
     <div class="card"><h3>토스뱅크 준비하기</h3><ol>
@@ -409,21 +405,16 @@ show('mon');
 const $=id=>document.getElementById(id);
 const won=n=>Math.round(n).toLocaleString('ko-KR');
 let SGD=1024;
-const prices=[["호커센터 한 끼",6.5],["카야토스트 세트",6],["코피 (현지 커피)",2],["편의점 생수",1.8],["MRT 1회",2],["Grab 시내 이동",15],["칠리크랩 1kg",110],["래플스 싱가포르 슬링",40],["가든스바이더베이 돔 2곳 (1인)",53]];
-const renderPrices=()=>{$('prices').innerHTML=prices.map((p,i)=>`<tr data-i="${i}" style="cursor:pointer"><td data-l="물건">${p[0]}</td><td data-l="싱가포르 대략 가격">약 ${p[1]} SGD</td><td data-l="원화">약 ${won(p[1]*SGD)}원</td></tr>`).join('')};
 const calcP=()=>{
-  const sg=+$('p-sgd').value,kr=+$('p-krw').value;if(!(sg>0)){$('p-out').textContent='가격을 입력해 주세요.';return}
-  const k=sg*SGD;let t=`${sg} SGD = <b>약 ${won(k)}원</b>`;
-  if(kr>0){const d=k-kr;t+=`<br><span class="win">${d>0?'한국보다 '+won(d)+'원 비싸요':d<0?'한국보다 '+won(-d)+'원 싸요':'한국과 같아요'}</span>`}
-  $('p-out').innerHTML=t;
+  const sg=+$('p-sgd').value;
+  $('p-out').innerHTML=sg>0?`${sg.toLocaleString('ko-KR')} SGD는 한국 돈으로<br><b>약 ${won(sg*SGD)}원</b>입니다`:'가격을 입력해 주세요.';
 };
-['p-sgd','p-krw'].forEach(id=>$(id).addEventListener('input',calcP));
-$('prices').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;$('p-sgd').value=prices[tr.dataset.i][1];calcP();$('p-sgd').scrollIntoView({behavior:'smooth',block:'center'})});
-renderPrices();calcP();
+$('p-sgd').addEventListener('input',calcP);
+calcP();
 const loadRate=()=>fetch('https://api.frankfurter.dev/v1/latest?base=SGD&symbols=KRW').then(r=>r.json()).then(d=>{
   SGD=d.rates.KRW;$('r-sgd').textContent=won(SGD);$('r-100').textContent=won(SGD*100);
   $('r-note').textContent=`기준 환율 ${d.date} · 하루 한 번 갱신돼요. 토스뱅크 실제 환전 환율과는 조금 달라요.`;
-  renderPrices();calcP();
+  calcP();
 }).catch(()=>{$('r-sgd').textContent=won(SGD);$('r-100').textContent=won(SGD*100);$('r-note').textContent='실시간 환율을 불러오지 못해서 1 SGD = 1,024원으로 계산했어요.'});
 loadRate();
 
