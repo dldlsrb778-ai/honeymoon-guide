@@ -102,7 +102,8 @@ footer{font-size:14px;color:var(--mute);text-align:center}
 .rate div{white-space:nowrap}
 .rate strong{font-size:clamp(26px,4vw,34px);font-weight:900;letter-spacing:-.02em}
 .win{color:var(--green);font-weight:700}
-#atm-map{height:min(60vh,460px);border-radius:10px;border:1px solid var(--line);z-index:0}
+.atm{display:inline-block;width:20px;height:20px;border-radius:50%;background:#f59e0b;color:#fff;font:800 12px/20px Arial,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.atm-tg{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;font-size:15px;cursor:pointer}
 </style>
 
 
@@ -200,17 +201,16 @@ footer{font-size:14px;color:var(--mute);text-align:center}
       <li><b>수수료(Fee) 안내가 뜨면</b> 확인하고, 원하지 않으면 Cancel</li></ol></div>
   </div>
 
-  <h3 style="margin-top:26px">일정 근처 UOB ATM</h3>
+  <h3 style="margin-top:26px">UOB ATM 찾기</h3>
   <p class="note" style="margin-top:0">UOB는 트래블월렛 · 트래블로그 이용자 후기에서 현지 수수료가 없었다는 곳이에요. <b>토스뱅크 카드로도 무료인지는 확인하지 못했어요.</b> 출금 전에 화면의 수수료 안내를 꼭 보세요.</p>
-  <div class="legend" id="atm-legend"></div>
-  <div id="atm-map"></div>
-  <p class="note">ATM 위치: © OpenStreetMap contributors (ODbL). 실제 위치와 운영 여부는 다를 수 있어요.</p>
+  <p class="note"><a href="#city">👉 UOB ATM 위치는 아래 「시내 · 월~목」 지도에 주황색 <b>$</b> 표시로 함께 나와요.</a></p>
 </div></section>
 
 <section class="band" id="city" style="background:var(--soft)"><div class="wrap">
   <h2>싱가포르 시내 · 월~목</h2>
   <p class="lead">호텔이 마리나베이 한가운데라 주요 관광지와 크루즈 터미널(택시 15분)이 모두 가까워요.</p>
   <div class="legend" id="legend" role="group" aria-label="요일 선택"></div>
+  <label class="atm-tg"><input type="checkbox" id="atm-on" checked> 근처 UOB ATM 같이 보기 <span class="atm">$</span></label>
   <div id="map"></div>
   <div class="note" id="map-note" style="margin-bottom:8px"></div>
   <div class="day"><div class="d">월<small>도착 · 야경</small></div><dl class="t">
@@ -378,7 +378,9 @@ const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&q
 try{
 const map=L.map('map',{scrollWheelZoom:false}).setView([1.2905,103.855],14);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
-const layer=L.layerGroup().addTo(map);
+const layer=L.layerGroup().addTo(map),atmL=L.layerGroup().addTo(map);
+fetch('atm-uob.json').then(r=>r.json()).then(A=>{const seen=new Set();Object.entries(A).forEach(([k,arr])=>arr.forEach(([la,lo,n,dist])=>{const key=la+','+lo;if(seen.has(key))return;seen.add(key);L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="atm">$</div>',iconSize:[24,24],iconAnchor:[12,12]}),zIndexOffset:-500}).bindPopup(`<b>UOB ATM</b><br>${n?esc(n):'위치 이름 없음'}<br>${esc(k)} 근처<br><a href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&travelmode=walking" target="_blank" rel="noopener">걸어서 길 찾기 →</a>`).addTo(atmL)}))}).catch(()=>{});
+document.getElementById('atm-on').addEventListener('change',e=>e.target.checked?atmL.addTo(map):map.removeLayer(atmL));
 const lg=document.getElementById('legend'),note=document.getElementById('map-note');
 lg.innerHTML=Object.entries(D).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="false">${esc(v[0])}</button>`).join('');
 const show=k=>{
@@ -418,20 +420,5 @@ const loadRate=()=>fetch('https://api.frankfurter.dev/v1/latest?base=SGD&symbols
 }).catch(()=>{$('r-sgd').textContent=won(SGD);$('r-100').textContent=won(SGD*100);$('r-note').textContent='실시간 환율을 불러오지 못해서 1 SGD = 1,024원으로 계산했어요.'});
 loadRate();
 
-try{
-  const am=L.map('atm-map',{scrollWheelZoom:false}).setView([1.2914,103.8573],15);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(am);
-  const lay=L.layerGroup().addTo(am);
-  fetch('atm-uob.json').then(r=>r.json()).then(A=>{
-    const keys=Object.keys(A),lg=$('atm-legend');
-    lg.innerHTML=keys.map(k=>`<button type="button" data-k="${k}" aria-pressed="false">${k}</button>`).join('');
-    const show=k=>{lay.clearLayers();
-      A[k].forEach(([la,lo,n,dist])=>L.circleMarker([la,lo],{radius:9,color:'#fff',weight:2,fillColor:'#1d4ed8',fillOpacity:1}).bindPopup(`<b>UOB ATM</b><br>${n?n.replace(/[&<>]/g,''):'위치 이름 없음'}<br>${k}에서 약 ${dist}m<br><a href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&travelmode=walking" target="_blank" rel="noopener">걸어서 길 찾기 →</a>`).addTo(lay));
-      if(A[k].length)am.fitBounds(A[k].map(a=>[a[0],a[1]]),{padding:[50,50],maxZoom:17});
-      lg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));};
-    lg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});
-    show(keys[0]);
-  });
-}catch(err){$('atm-map').textContent='지도를 불러오지 못했어요.'}
 }
 </script>
